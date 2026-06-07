@@ -1,0 +1,9 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+     color: var(--foreground);
+     background: var(--background);
+     font-family: var(--font-seppuri-semibold), var(--font-seppuri-thin), sans-serif;
+   }

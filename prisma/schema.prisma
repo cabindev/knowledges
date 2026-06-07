@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Category {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  create_at DateTime @default(now())
+  update_at DateTime @updatedAt
+  courses   Course[]
+
+  @@map("categories")
+}
+
+model Course {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  image_link  String
+  description String
+  create_at   DateTime  @default(now())
+  update_at   DateTime  @updatedAt
+  category_id String?
+  category    Category? @relation(fields: [category_id], references: [id])
+  episodes    Episode[]
+
+  @@index([category_id], map: "courses_category_id_fkey")
+  @@map("courses")
+}
+
+model Episode {
+  id           String            @id @default(uuid())
+  order        Int
+  name         String
+  youtube_link String
+  create_at    DateTime          @default(now())
+  update_at    DateTime          @updatedAt
+  course_id    String?
+  viewed       EpisodeOnMember[]
+  course       Course?           @relation(fields: [course_id], references: [id])
+
+  @@index([course_id], map: "episodes_course_id_fkey")
+  @@map("episodes")
+}
+
+model Member {
+  id        String            @id @default(uuid())
+  email     String            @unique
+  password  String
+  role      Role              @default(normal)
+  create_at DateTime          @default(now())
+  update_at DateTime          @updatedAt
+  watched   EpisodeOnMember[]
+
+  @@map("members")
+}
+
+model EpisodeOnMember {
+  episode_id String
+  member_id  String
+  create_at  DateTime @default(now())
+  update_at  DateTime @updatedAt
+  episode    Episode  @relation(fields: [episode_id], references: [id], onDelete: NoAction)
+  member     Member   @relation(fields: [member_id], references: [id], onDelete: NoAction)
+
+  @@id([episode_id, member_id])
+  @@index([member_id], map: "EpisodeOnMember_member_id_fkey")
+}
+
+enum Role {
+  normal
+  manager
+}
