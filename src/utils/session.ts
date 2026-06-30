@@ -32,7 +32,12 @@ export async function getSession(): Promise<{ member: Session } | null> {
     const cookieStore = await cookies();
     const session = cookieStore.get("session")?.value;
     if (!session) return null;
-    return await unseal(session);
+    try {
+        return await unseal(session);
+    } catch {
+        // Cookie หมดอายุ / ลายเซ็นไม่ตรง / เสียหาย — ถือว่าไม่ได้ login
+        return null;
+    }
 }
 
 export async function createSession(member: Session) {

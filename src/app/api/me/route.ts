@@ -6,7 +6,12 @@ export async function GET(request: NextRequest) {
     const session = request.cookies.get("session")?.value;
     if (!session) return Response.json({ data: "unauthorized" }, { status: 401 });
 
-    const { member } = await unseal(session);
+    let member;
+    try {
+        ({ member } = await unseal(session));
+    } catch {
+        return Response.json({ data: "unauthorized" }, { status: 401 });
+    }
 
     const newMember = await prisma.member.findUnique({ where: { id: member.id } });
     if (!newMember) return Response.json({ data: "unauthorized" }, { status: 401 });
