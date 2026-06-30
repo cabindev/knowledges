@@ -8,31 +8,24 @@ const handle = app.getRequestHandler();
 const port = process.env.PORT || 3000;
 
 app.prepare().then(() => {
-    const server = express();
+  const server = express();
 
-    // ตั้งค่าเสิร์ฟไฟล์ static จากโฟลเดอร์ public
-    server.use(express.static(path.join(__dirname, 'public')));
+  // serve uploaded profile images
+  server.use('/img', express.static(path.join(__dirname, 'public/img')));
 
-    // ตั้งค่าเสิร์ฟไฟล์ static จากโฟลเดอร์ public/images
-    server.use('/images', express.static(path.join(__dirname, 'public', 'images')));
-    
-    // ตั้งค่าเสิร์ฟไฟล์ static จากโฟลเดอร์ public/img
-    server.use('/img', express.static(path.join(__dirname, 'public', 'img')));
+  // serve community document uploads
+  server.use('/uploads', express.static(path.join(__dirname, 'public/uploads')));
 
-    // Log requests ในโหมด development
-    if (dev) {
-        server.use((req, res, next) => {
-            console.log(`${req.method} ${req.url}`);
-            next();
-        });
-    }
+  // serve manual HTML
+  server.use('/manual.html', express.static(path.join(__dirname, 'public/manual.html')));
 
-    server.all('*', (req, res) => {
-        return handle(req, res);
-    });
+  // all other requests → Next.js
+  server.use((req, res) => {
+    return handle(req, res);
+  });
 
-    server.listen(port, (err) => {
-        if (err) throw err;
-        console.log(`> Ready on http://localhost:${port}`);
-    });
+  server.listen(port, (err) => {
+    if (err) throw err;
+    console.log(`> Ready on http://localhost:${port}`);
+  });
 });
